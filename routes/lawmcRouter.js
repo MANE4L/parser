@@ -1,11 +1,11 @@
 const express = require("express");
-const lawmcController = require("../controllers/lawmcController.js");
+const { getToDos, getId, deleteToDo, modifyToDo, postToDo} = require("../controllers/lawmcController.js");
 const lawmcRouter = express.Router();
  
-lawmcRouter.get("/", lawmcController.getTodos);
-lawmcRouter.get("/:id", lawmcController.getId);
-lawmcRouter.delete("/:id", lawmcController.deleteTodo);
-lawmcRouter.put("/", lawmcController.modifyTodo);
-lawmcRouter.post("/", lawmcController.postTodo);
+lawmcRouter.get("/", getToDos);
+lawmcRouter.get("/:id", getId);
+lawmcRouter.delete("/:id", deleteToDo);
+lawmcRouter.put("/", modifyToDo);
+lawmcRouter.post("/", postToDo);
  
 module.exports = lawmcRouter;

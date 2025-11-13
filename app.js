@@ -4,12 +4,11 @@ const connect = require("./mongodb.js");
 const express = require("express");
 const homeRouter = require("./routes/homeRouter.js");
 const lawmcRouter = require("./routes/lawmcRouter.js");
-const Todo = require("./models/lawmc.js");
 const titles = [];
 const descriptions = [];
 const contactss = [];
 const lawmc = [];
-const lawmcdb = new Todo();
+const { ToDo } = require('./models/lawmc.js');
 
 const app = express();
 app.use("/api/lawmc", lawmcRouter);
@@ -18,7 +17,6 @@ app.use(express.static("public"));
 
 
 
-global.contactss = [];
 //global.titles = [];
 //global.descriptions = [];
 
@@ -32,11 +30,11 @@ const gusi = async() =>{
       const title = $(element).children('.spollers__title').text();
       titles.push(title)
      // for (let i = 0; i < titles.length; i++){
-      // await lawmcdb.titles.insertOne(titles[i])
+      // await ToDo.titles.insertOne(titles[i])
       //}
       
-      //lawmcdb.titles = titles.forEach(element);
-      //lawmcdb.titles = title
+      //ToDo.titles = titles.forEach(element);
+      //ToDo.titles = title
     // console.log(titles)
     })
     
@@ -50,7 +48,8 @@ const gusi = async() =>{
     $('.contacts__item').each((index,element) =>{
       const contacts = $(element).children('.item-contacts__item').text();
      // if (index == 2) return;
-      contacts.push(contacts)
+      // contacts.push(contacts)
+      contactss.push(contacts)
     })
    console.log('GOYDA');
   }
@@ -68,15 +67,21 @@ const gangbang = async()=>{
      app.listen(2000);
      console.log("Сервер слушает 2000 порт");
     
-    lawmcdb.titles = titles
-    lawmc.descriptions = descriptions
-    lawmc.contactss = contactss
+    // ToDo.titles = titles
+    // lawmc.descriptions = descriptions
+    // lawmc.contactss = contactss
     // titles
     // for (let i = 0; i < titles.length; i++){
-    //   await lawmcdb.titles.insertOne(titles[i])
+    //   await ToDo.titles.insertOne(titles[i])
     // }
 
-    await lawmcdb.save();
+    // await ToDo.save();
+
+    await ToDo.insertOne({
+      titles: titles.join(''),
+      descriptions: descriptions.join(''),
+      contactss: contactss.join('')
+    })
 
 
 
@@ -95,8 +100,10 @@ const gangbang = async()=>{
 }
 
 
+(async () => {
+  await gusi()
+
+  await gangbang();
+})()
 
 
-gusi()
-
-gangbang();

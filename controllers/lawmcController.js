@@ -1,13 +1,14 @@
 const express = require("express");
+const { ToDo } = require("../models/lawmc");
 const app = express ();
 
 app.use(express.json());
 // после того, как mongoose подключен, можем исплоьзовать модели по всему проекту, без повторного подключения
 
-exports.getTodos = async(req, res) => {
+const getToDos = async(req, res) => {
     try{
         // хорошо бы еще для памяти приложки указывать lean, означающий, что ты не хочешь модифицировать ответ
-        const todos = await Todo.find({}).lean();
+        const todos = await ToDo.find({}).lean();
         res.send(todos);
     }
     catch(err){
@@ -16,10 +17,10 @@ exports.getTodos = async(req, res) => {
     }  
 };
 
-exports.getId = async(req, res) => {
+const getId = async(req, res) => {
     try{
         const id = req.params.id;
-        const todo = await Todo.findOne({_id: id});
+        const todo = await ToDo.findOne({_id: id});
         if(todo) res.send(todo);
         else res.sendStatus(404);
     }
@@ -29,7 +30,7 @@ exports.getId = async(req, res) => {
     }
 };
       
-exports.postTodo = async(req, res)=> {
+const postToDo = async(req, res)=> {
     console.log(req)
     if(!req.body) return res.sendStatus(400);
           
@@ -40,7 +41,7 @@ exports.postTodo = async(req, res)=> {
     const todo = {titles, descriptions, contactss};
           
     try{
-        await Todo.insertOne(todo);
+        await ToDo.insertOne(todo);
         res.send(todo);
     }
     catch(err){
@@ -49,10 +50,10 @@ exports.postTodo = async(req, res)=> {
     }
 };
        
-exports.deleteTodo = async(req, res)=> {
+const deleteToDo = async(req, res)=> {
     try{
         const id = req.params.id;
-        const todo = await Todo.findOneAndDelete({_id: id});
+        const todo = await ToDo.findOneAndDelete({_id: id});
         if(todo) res.send(todo);
         else res.sendStatus(404);
     }
@@ -62,7 +63,7 @@ exports.deleteTodo = async(req, res)=> {
     }
 };
       
-exports.modifyTodo = async(req, res)=>{
+const modifyToDo = async(req, res)=>{
     if(!req.body) return res.sendStatus(400);
 
     const {id, titles, descriptions, contactss} = req.body
@@ -74,7 +75,7 @@ exports.modifyTodo = async(req, res)=>{
     // const userMinute = req.body.minute;
           
     try{
-        const todo = await Todo.findOneAndUpdate({_id: id}, { $set: {titles, descriptions, contactss}},
+        const todo = await ToDo.findOneAndUpdate({_id: id}, { $set: {titles, descriptions, contactss}},
          {returnOriginal: true });
         if(todo) res.send(todo);
         else res.sendStatus(404); 
@@ -84,3 +85,5 @@ exports.modifyTodo = async(req, res)=>{
         res.sendStatus(500);
     }
 };
+
+module.exports = { getToDos, getId, postToDo, deleteToDo, modifyToDo }
