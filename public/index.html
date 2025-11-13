@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Law MC</title>
+    <style>
+        td,
+        th {
+            padding: 5px;
+            min-width: 90px;
+            max-width: 200px;
+            text-align: start;
+        }
+
+        .btn {
+            padding: 4px;
+            border: 1px solid #333;
+            background-color: #eee;
+            border-radius: 2px;
+            margin: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Law MC</h2>
+    <form name="userForm" />
+        <input type="hidden" name="id" value="0" />
+        <p>
+            <label>Специализация:</label><br>
+            <input name="titles" />
+        </p>
+        <p>
+            <label>Услуги:</label><br>
+            <input name="descriptions" />
+        </p>
+        <p>
+        <p>
+            <label>Контакты:</label><br>
+            <input name="contactss" />
+        </p>
+            <button id="submitBtn" type="submit">Сохранить</button>
+            <button id="resetBtn">Сбросить</button>
+        </p>
+    </form>
+    <table>
+        <thead>
+            <tr>
+                <th>Специализация:</th>
+                <th>Услуги:</th>
+                <th>Контакты:</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+    <script>
+        const tbody = document.querySelector("tbody");
+        // Получение всех пользователей
+        async function GetTodos() {
+            // отправляет запрос и получаем ответ
+            const response = await fetch("/api/lawmc");
+            // если запрос прошел нормально
+            if (response.ok === true) {
+                // получаем данные
+                const todos = await response.json();
+                todos.forEach(todo => {
+                    // добавляем полученные элементы в таблицу
+                    tbody.append(row(todo));
+                });
+            }
+        }
+        // Получение одного пользователя
+        async function GetTodo(id) {
+            const response = await fetch("/api/lawmc/" + id); 
+            if (response.ok === true){ 
+                const todo = await response.json(); 
+                const form = document.forms["userForm"];
+                form.elements["id"].value = todo._id;
+                form.elements["titles"].value = todo.titles;
+              form.elements["descriptions"].value = todo.descriptions;
+               form.elements["contactss"].value = todo.contactss;
+            } 
+        }
+        // Добавление пользователя
+        async function CreateTodo(titles, descriptions, contactss) {
+            console.log(titles, descriptions, contactss)
+            const response = await fetch("api/lawmc", {
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                method: 'POST',
+                body: JSON.stringify({
+                    titles: titles,
+                    descriptions: parseInt(descriptions, 10),
+                    contactss: parseInt(contactss, 10)
+                })
+            });
+            if (response.ok === true) {
+                const todo = await response.json();
+                reset();
+                tbody.append(row(todo));
+            }
+        }
+      //   Изменение пользователя
+            async function EditTodo(titles, descriptions, contactss) {
+            const response = await fetch("api/lawmc", {
+                method: "PUT",
+                headers: { "Accept": "application/json", "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    id: id,
+                    titles: titles,
+                    descriptions: parseInt(descriptions, 10),
+                    contactss: parseInt(contactss, 10)
+                })
+            });
+            if (response.ok === true) {
+                const todo = await response.json();
+                reset();
+               document.querySelector(`tr[data-rowid="${todo._id}"]`).replaceWith(row(todo));
+            }
+        }
+        // Удаление пользователя
+        async function DeleteTodo(id) {
+            const response = await fetch("/api/lawmc/" + id, {
+                method: "DELETE",
+                headers: { "Accept": "application/json" }
+            });
+            if (response.ok === true) {
+                const todo = await response.json();
+                document.querySelector(`tr[data-rowid="${todo._id}"]`).remove();
+            }
+        }
+
+        // сброс формы
+        function reset() {
+            const form = document.forms["userForm"];
+            console.log(form);
+            form.reset();
+            form.elements["id"].value = 0;
+        }
+        // создание строки для таблицы
+        function row(todo) {
+
+            const tr = document.createElement("tr");
+            tr.setAttribute("data-rowid", todo._id);
+
+            const titlesTd = document.createElement("td");
+            titlesTd.append(todo.titles);
+            tr.append(titlesTd);
+
+            const descriptionsTd = document.createElement("td");
+            descriptionsTd.append(todo.descriptions);
+            tr.append(descriptionsTd);
+
+            const contactssTd = document.createElement("td");
+            contactss.append(todo.contactss);
+            tr.append(contactssTd);
+
+            const linksTd = document.createElement("td");
+
+            const editLink = document.createElement("a");
+            editLink.setAttribute("data-id", todo._id);
+            editLink.setAttribute("class", "btn");
+            editLink.append("Изменить");
+            editLink.addEventListener("click", e => {
+                e.preventDefault();
+                GetTodo(todo._id);
+            });
+            linksTd.append(editLink);
+
+            const removeLink = document.createElement("a");
+            removeLink.setAttribute("data-id", todo._id);
+            removeLink.setAttribute("class", "btn");
+            removeLink.append("Удалить");
+            removeLink.addEventListener("click", e => {
+                e.preventDefault();
+                DeleteTodo(todo._id);
+            });
+
+            linksTd.append(removeLink);
+            tr.appendChild(linksTd);
+
+            return tr;
+        }
+        // сброс значений формы
+        document.getElementById("resetBtn").addEventListener("click", e => {
+            e.preventDefault();
+            reset();
+        });
+
+        // отправка формы
+        document.forms["userForm"].addEventListener("submit", e => {
+            e.preventDefault();
+            const form = document.forms["userForm"];
+            const id = form.elements["id"].value;
+            const titles = form.elements["titles"].value;
+            const descriptions = form.elements["descriptions"].value;
+            const contactss = form.elements["contactss"].value;
+
+            if (id == 0)
+                CreateTodo(titles, descriptions, contactss);
+            else
+                EditTodo(id, titles, descriptions, contactss);
+        });
+
+        // загрузка пользователей
+        GetTodos();
+    </script>
+</body>
+
+</html>
